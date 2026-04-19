@@ -1,0 +1,23 @@
+2026-04-15 08:07:41 | INFO     | root | PUF tree network simulation started; log: /home/amin/git/MORBIUS/outputs/morbius_2026-04-15_08-07-41.log
+2026-04-15 08:07:41 | INFO     | root | Building SiPh PUF model...
+2026-04-15 08:07:44 | INFO     | root | PUF ready: SiPhPUFModel(n_channels=4, bit_rate=25Gbps, key_gen_latency=655.4ns)
+2026-04-15 08:07:44 | INFO     | root | 
+=== Sweeping chiplet counts: [2, 4, 8, 16] ===
+2026-04-15 08:07:44 | INFO     | root |   chiplets= 2  puf_nodes= 3  sessions=8  avg_e2e=2622.09 ns  auth_rate=100.0%  total_energy=576732.80 pJ
+2026-04-15 08:07:44 | INFO     | root |   chiplets= 4  puf_nodes= 7  sessions=16  avg_e2e=2419.23 ns  auth_rate=100.0%  total_energy=1153465.60 pJ
+2026-04-15 08:07:44 | INFO     | root |   chiplets= 8  puf_nodes=15  sessions=32  avg_e2e=6656.89 ns  auth_rate=100.0%  total_energy=2306931.20 pJ
+2026-04-15 08:07:44 | INFO     | root |   chiplets=16  puf_nodes=31  sessions=64  avg_e2e=8695.01 ns  auth_rate=100.0%  total_energy=4613862.40 pJ
+2026-04-15 08:07:44 | INFO     | root | 
+=== PUF Tree Network Sweep Summary ===
+2026-04-15 08:07:44 | INFO     | root | N_chiplets  PUF_nodes  Sessions   Auth%      E2E_ns       HS_ns   Q_wait_ns   Energy_pJ
+2026-04-15 08:07:44 | INFO     | root | ---------------------------------------------------------------------------------------
+2026-04-15 08:07:44 | INFO     | root |          2          3         8   100.0     2622.09     2293.11      979.81   576732.80
+2026-04-15 08:07:44 | INFO     | root |          4          7        16   100.0     2419.23     2090.25      776.95  1153465.60
+2026-04-15 08:07:44 | INFO     | root |          8         15        32   100.0     6656.89     6327.91     5014.61  2306931.20
+2026-04-15 08:07:44 | INFO     | root |         16         31        64   100.0     8695.01     8366.03     7052.73  4613862.40
+2026-04-15 08:07:44 | INFO     | root | Summary saved to /home/amin/git/MORBIUS/outputs/puf_tree_sim_summary.txt
+2026-04-15 08:07:44 | INFO     | root | CSV saved to /home/amin/git/MORBIUS/outputs/puf_tree_sim_summary.csv
+2026-04-15 08:07:44 | INFO     | root | Latency plot saved to /home/amin/git/MORBIUS/outputs/puf_tree_latency_vs_chiplets.png
+2026-04-15 08:07:44 | INFO     | matplotlib.category | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-04-15 08:07:44 | INFO     | matplotlib.category | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-04-15 08:07:44 | INFO     | root | Energy plot saved to /home/amin/git/MORBIUS/outputs/puf_tree_energy_vs_chiplets.png

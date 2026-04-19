@@ -1,0 +1,56 @@
+workload:
+  min_tx_size_bytes: 1048576          # 1 MB
+  max_tx_size_bytes: 214748364800     # 200 GB
+  load_tps:
+    low: 10
+    medium: 50
+    high: 200
+
+morbius:
+  # FSM state latencies (seconds) and powers (watts)
+  req_sync_latency_s: 1.0e-8        # 10 ns
+  req_sync_power_w: 5.0e-3          # 5 mW
+
+  puf_key_bits: 256
+  puf_key_rate_bps: 1.8e8           # 180 Mbps
+  optical_mix_power_w: 2.0e-2       # 20 mW
+
+  key_dist_latency_s: 2.0e-8        # 20 ns
+  key_dist_power_w: 5.0e-2          # 50 mW
+
+  key_verify_latency_s: 1.5e-8      # 15 ns
+  key_verify_power_w: 1.0e-2        # 10 mW
+
+  data_rate_bps: 1.0e11             # 100 Gbps
+  energy_per_bit_j: 2.0e-12         # 2 pJ/bit
+
+  # Re-authentication volume limit for a continuous stream (bytes)
+  # 3GB =3* 1024^3 = 3221225472
+  volume_limit_bytes: 3221225472
+
+  num_pufs: 4
+  num_chiplets: 20
+
+  # Total simulated time per load level (seconds) for MORBIUS
+  sim_time_s: 10
+
+
+puf_switch:
+  # Shared enclave timing / energy
+  switch_reconfig_time_s: 2.0e-9    # 2 ns
+  switch_energy_j: 0.5e-9           # 0.5 nJ
+
+  puf_processing_time_s: 5.0e-8     # 50 ns
+  puf_energy_j: 15.0e-9             # 15 nJ
+
+  num_chiplets: 16
+
+  # Optical physical-layer parameters
+  num_wavelengths: 4
+  modulation_baud_rate: 5.0e10      # 50 Gbaud
+  bits_per_symbol: 2                # PAM4
+
+  optical_propagation_delay_s: 1.0e-9
+  control_packet_bits: 256
+  data_transfer_energy_per_bit_j: 2.0e-12
+

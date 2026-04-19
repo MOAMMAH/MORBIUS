@@ -1,0 +1,11 @@
+2026-03-13 15:15:20 | INFO     | root | PUF switch simulation started; log file: /home/amin/git/MORBIUS/outputs/morbius_2026-03-13_15-15-20.log
+2026-03-13 15:15:20 | INFO     | root | 
+=== Shared PUF Core via Optical Switch – Summary ===
+2026-03-13 15:15:20 | INFO     | root | 
+               avg_handshake_latency_s  avg_queueing_delay_s  total_system_energy_j
+num_puf_cores                                                                      
+1                            1.312e-06             1.123e-06              1.532e-06
+2                            7.117e-07             5.229e-07              1.532e-06
+4                            4.117e-07             2.229e-07              1.532e-06
+8                            2.617e-07             7.286e-08              1.532e-06
+2026-03-13 15:15:21 | INFO     | root | Queuing-delay bar chart saved to /home/amin/git/MORBIUS/outputs/puf_cores_vs_queuing_delay.png

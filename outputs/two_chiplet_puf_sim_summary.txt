@@ -1,0 +1,11 @@
+=== Two-Chiplet PUF Simulation Summary ===
+  Transfers           : 10
+  Auth success rate   : 100.0 %
+  Avg E2E latency     : 10488.35 ns
+  Avg handshake       : 10159.37 ns
+  Avg PUF queue wait  : 8846.07 ns
+  Avg data TX latency : 327.69 ns
+  Avg PUF energy      : 6555.60 pJ
+  Avg data energy     : 65536.00 pJ
+  Total energy        : 720.9160 nJ
+  Avg key Hamming frac: 0.5534

@@ -1,0 +1,34 @@
+2026-03-13 15:35:51 | INFO     | root | PUF switch energy heatmap simulation started; log file: /home/amin/git/MORBIUS/outputs/morbius_2026-03-13_15-35-51.log
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=4, PUF cores=1
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=2.368e-01
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=8, PUF cores=1
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=4.064e-01
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=16, PUF cores=1
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=8.576e-01
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=32, PUF cores=1
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=1.827e+00
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=4, PUF cores=2
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=2.304e-01
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=8, PUF cores=2
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=3.152e-01
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=16, PUF cores=2
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=1.317e+00
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=32, PUF cores=2
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=2.094e+00
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=4, PUF cores=4
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=1.472e-01
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=8, PUF cores=4
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=3.792e-01
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=16, PUF cores=4
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=9.792e-01
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=32, PUF cores=4
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=2.210e+00
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=4, PUF cores=8
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=1.472e-01
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=8, PUF cores=8
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=2.000e-01
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=16, PUF cores=8
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=8.720e-01
+2026-03-13 15:35:51 | INFO     | root | Traffic=bit_reversal, chiplets=32, PUF cores=8
+2026-03-13 15:35:51 | INFO     | root |   total_energy_j=2.152e+00
+2026-03-13 15:35:51 | INFO     | root | Saved energy heatmap figure to /home/amin/git/MORBIUS/outputs/energy_heatmap_bit_reversal_benes.png

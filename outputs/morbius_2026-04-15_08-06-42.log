@@ -1,0 +1,23 @@
+2026-04-15 08:06:42 | INFO     | root | Two-chiplet PUF simulation started; log: /home/amin/git/MORBIUS/outputs/morbius_2026-04-15_08-06-42.log
+2026-04-15 08:06:42 | INFO     | root | Building SiPh PUF model (computing H_drop)...
+2026-04-15 08:06:44 | INFO     | root | PUF ready: SiPhPUFModel(n_channels=4, bit_rate=25Gbps, key_gen_latency=655.4ns)
+2026-04-15 08:06:44 | INFO     | root | Key generation latency: 655.36 ns
+2026-04-15 08:06:44 | INFO     | root | Network: PUFTreeNetwork(chiplets=2, puf_nodes=3)
+2026-04-15 08:06:44 | INFO     | root | === Two-Chiplet PUF Simulation Summary ===
+2026-04-15 08:06:44 | INFO     | root |   Transfers           : 10
+2026-04-15 08:06:44 | INFO     | root |   Auth success rate   : 100.0 %
+2026-04-15 08:06:44 | INFO     | root |   Avg E2E latency     : 10488.35 ns
+2026-04-15 08:06:44 | INFO     | root |   Avg handshake       : 10159.37 ns
+2026-04-15 08:06:44 | INFO     | root |   Avg PUF queue wait  : 8846.07 ns
+2026-04-15 08:06:44 | INFO     | root |   Avg data TX latency : 327.69 ns
+2026-04-15 08:06:44 | INFO     | root |   Avg PUF energy      : 6555.60 pJ
+2026-04-15 08:06:44 | INFO     | root |   Avg data energy     : 65536.00 pJ
+2026-04-15 08:06:44 | INFO     | root |   Total energy        : 720.9160 nJ
+2026-04-15 08:06:44 | INFO     | root |   Avg key Hamming frac: 0.5534
+2026-04-15 08:06:44 | INFO     | root | Summary saved to /home/amin/git/MORBIUS/outputs/two_chiplet_puf_sim_summary.txt
+2026-04-15 08:06:44 | INFO     | root | 
+=== PUF Node Stats ===
+2026-04-15 08:06:44 | INFO     | root |   Node root          sessions=20  avg_queue=4423.03 ns  energy=65556.00 pJ
+2026-04-15 08:06:44 | INFO     | root |   Node root_L        sessions=0  avg_queue=0.00 ns  energy=0.00 pJ
+2026-04-15 08:06:44 | INFO     | root |   Node root_R        sessions=0  avg_queue=0.00 ns  energy=0.00 pJ
+2026-04-15 08:06:45 | INFO     | root | Timeline plot saved to /home/amin/git/MORBIUS/outputs/two_chiplet_puf_timeline.png

@@ -1,0 +1,5 @@
+2026-03-11 22:54:09 | INFO     | root | MORBIUS simulation started; log file: /home/amin/git/MORBIUS/outputs/morbius_2026-03-11_22-54-09.log
+2026-03-11 22:54:10 | INFO     | root | Simulation complete. Figures saved to /home/amin/git/MORBIUS/outputs
+2026-03-11 22:54:10 | INFO     | root |   Plot 1: Average setup latency vs load
+2026-03-11 22:54:10 | INFO     | root |   Plot 2: Total energy breakdown (Security vs Data)
+2026-03-11 22:54:10 | INFO     | root |   Plot 3: Effective throughput efficiency vs transaction size

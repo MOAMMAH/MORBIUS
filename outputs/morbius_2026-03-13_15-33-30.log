@@ -1,0 +1,38 @@
+2026-03-13 15:33:30 | INFO     | root | PUF switch energy-vs-cores simulation started; log file: /home/amin/git/MORBIUS/outputs/morbius_2026-03-13_15-33-30.log
+2026-03-13 15:33:30 | INFO     | root | Traffic type: cycle_shuffle
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 1
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.046e+01
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 2
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.069e+01
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 4
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.048e+01
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 8
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=9.168e+00
+2026-03-13 15:33:30 | INFO     | root | Traffic type: localized
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 1
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.520e+00
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 2
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.605e+00
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 4
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.379e+00
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 8
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.314e+00
+2026-03-13 15:33:30 | INFO     | root | Traffic type: bit_reversal
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 1
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.010e+00
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 2
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.162e+00
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 4
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=9.616e-01
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 8
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.192e+00
+2026-03-13 15:33:30 | INFO     | root | Traffic type: complement
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 1
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.317e+00
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 2
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=9.872e-01
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 4
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.282e+00
+2026-03-13 15:33:30 | INFO     | root |   PUF cores: 8
+2026-03-13 15:33:30 | INFO     | root |     total_energy_j=1.778e+00
+2026-03-13 15:33:30 | INFO     | root | Saved energy-vs-cores subplot figure to /home/amin/git/MORBIUS/outputs/energy_vs_cores_all_traffic_benes.png

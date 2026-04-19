@@ -1,0 +1,19 @@
+---
+description: MORBIUS repo context — optical multi-chiplet PUF security simulator
+alwaysApply: true
+---
+
+# MORBIUS — project memory
+
+**What it is**: Python **SimPy** discrete-event simulations for **silicon-photonic multi-chiplet** systems where security uses **shared optical PUF** resources. **Session keying** (AES-GCM, MAC, etc.) is **architectural naming only** — the code models **latency, power, queueing, and bandwidth**, not real cryptography or bit-exact PUF responses.
+
+**Two independent simulations** (same repo, no cross-imports):
+
+1. **MORBIUS (transaction / central SM)** — Shared PUF bank (`simpy.Resource`), FSM: REQ_SYNC → PUF optical mix → KEY_DIST → KEY_VERIFY → secure TX; workload Poisson + log-uniform sizes. **Entry**: `scripts/run_morbius_simulation.py`. **Core**: `src/morbius_simulation.py`, `src/morbius_constants.py`, `src/workload_generator.py`, `src/plotting.py`.
+2. **Shared PUF via optical switch** — Handshake: challenge → Tx switch+PUF → Rx switch+PUF → data; link delay = propagation + serialization from `puf_switch_constants`. **Entry**: `scripts/run_puf_switch_simulation.py`. **Core**: `src/optical_chiplet.py`, `src/shared_puf_enclave.py`, `src/puf_switch_constants.py`, `src/simulation_monitor.py`.
+
+**Run**: From repo root so `src` imports work: `python scripts/run_morbius_simulation.py` and `python scripts/run_puf_switch_simulation.py`. Outputs → `outputs/`.
+
+**Docs**: `documentation/PROJECT_OVERVIEW.md` and `documentation/FILE_REFERENCE.md` are the source of truth for design and file roles. `config/simulation_config.yaml` mirrors parameters; Python constants may still be authoritative until unified.
+
+**When extending**: Prefer matching existing SimPy patterns; avoid drive-by refactors; keep MORBIUS vs PUF-switch models separate unless explicitly merging.
