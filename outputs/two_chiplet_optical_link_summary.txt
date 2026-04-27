@@ -1,0 +1,14 @@
+=== Two-Chiplet Optical Link — Shared PUF Scaling ===
+  Reference clock      : 1.00 GHz  (1 cycle = 1.000 ns)
+  Messages per chiplet : 32
+  Payload per message  : 4096 B
+  Mean inter-arrival   : 5.00 cycles (Poisson)
+  Optical bandwidth    : 4.000e+11 bps
+  Optical prop. delay  : 1.00 cycles
+
+  PUFs  avg_handshake_cyc  avg_queue_cyc  total_energy_nJ  handshake_speedup  queue_speedup
+     1            4786.5        4594.7        6178.304               1.00x          1.00x
+     2            2375.8        2184.0        6178.304               2.01x          2.10x
+     4            1162.3         970.5        6178.304               4.12x          4.73x
+     6             771.1         579.2        6178.304               6.21x          7.93x
+     8             591.8         400.0        6178.304               8.09x         11.49x

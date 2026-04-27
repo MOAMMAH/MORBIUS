@@ -29,17 +29,27 @@ Boundary value problem (Appendix, Eqs. 23-28):
         T_drop    = (|A-(z0)|^2 + |B-(z0)|^2) / P_in
         where P_in = ka1^2 + ka2^2
 
-Requirements:  pip install sax jax jaxlib numpy matplotlib scipy
-Run:           python contra_dc_shi2013.py
+Requirements:  pip install numpy matplotlib scipy  (sax + jax optional)
+Run:           python CDC.py
+               python CDC.py --phase   # add right panel: phase + group delay
 """
+
+import argparse
+from pathlib import Path
 
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.linalg import expm
-import jax.numpy as jnp
-import sax
 
-sax.set_port_naming_strategy("optical")
+try:                                           # SAX wrapper is optional:
+    import jax.numpy as jnp                   # the plotting demo in __main__
+    import sax                                # uses only numpy + scipy, so the
+    sax.set_port_naming_strategy("optical")   # script still runs without them.
+    _HAS_SAX = True
+except ModuleNotFoundError:
+    jnp = np                                   # fall back to numpy
+    sax = None
+    _HAS_SAX = False
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -115,6 +125,39 @@ def make_transfer_matrix(
 # ─────────────────────────────────────────────────────────────────────────────
 # 2.  Boundary Value Solution  (Appendix, Eqs. 23-28)
 # ─────────────────────────────────────────────────────────────────────────────
+
+def solve_ports_complex(C, ka1=0.99, ka2=0.14, kb1=0.14, kb2=0.99):
+    """
+    Same BVP as ``solve_ports`` but returns **complex** through/drop amplitudes
+    instead of power fractions — needed for phase / group-delay analysis.
+
+    Returns
+    -------
+    s_through, s_drop : complex
+        Normalised amplitude S-parameters with phase preserved.
+        |s|^2 equals the power fraction returned by ``solve_ports``.
+    """
+    P_in      = ka1 ** 2 + ka2 ** 2
+    Ein_fwd   = np.array([ka1, ka2], dtype=complex)
+    E_fwd_out = np.linalg.solve(C[0:2, 0:2], Ein_fwd)
+    E_bwd_out = C[2:4, 0:2] @ E_fwd_out
+
+    # Paper's K-matrix port projection — Shi et al. 2013, Eqs. 28–29:
+    #   E_Thru = ka1·A+(z1) + ka2·B+(z1)      (into WG-a, forward)
+    #   E_Drop = kb1·A−(z0) + kb2·B−(z0)      (into WG-b, backward)
+    # With the fit values (ka1,ka2,kb1,kb2) = (0.99, 0.14, 0.14, 0.99),
+    # this makes the through and drop ports *coherent projections* onto the
+    # individual waveguide modes (WG-a / WG-b), not an unweighted sum of the
+    # transverse-mode amplitudes.  The phase of s_drop is therefore defined
+    # as in Fig. 6(b) of the paper.
+    E_Thru = ka1 * E_fwd_out[0] + ka2 * E_fwd_out[1]
+    E_Drop = kb1 * E_bwd_out[0] + kb2 * E_bwd_out[1]
+
+    sqrt_Pin = np.sqrt(P_in)
+    s_through = E_Thru / sqrt_Pin
+    s_drop    = E_Drop / sqrt_Pin
+    return s_through, s_drop
+
 
 def solve_ports(C, ka1=0.99, ka2=0.14, kb1=0.14, kb2=0.99):
     """
@@ -230,6 +273,11 @@ def contra_dc(
         S_thru_arr[i] = np.sqrt(np.clip(T_thru, 0, 1))
         S_drop_arr[i] = np.sqrt(np.clip(T_drop, 0, 1))
 
+    if not _HAS_SAX:
+        raise RuntimeError(
+            "contra_dc() requires sax + jax; install them or call "
+            "make_transfer_matrix() + solve_ports_complex() directly."
+        )
     return sax.reciprocal({
         ("in", "through"): jnp.array(S_thru_arr),
         ("in", "drop"):    jnp.array(S_drop_arr),
@@ -242,108 +290,188 @@ def contra_dc(
 
 if __name__ == "__main__":
 
-    # Wavelength sweep (paper Fig. 8 range: 1490–1550 nm)
-    wl_nm = np.linspace(1490, 1550, 3000)
+    ap = argparse.ArgumentParser(description="Contra-DC TMM (Shi et al. 2013)")
+    ap.add_argument(
+        "--phase",
+        action="store_true",
+        help="add right panel: drop-port wrapped phase and group delay (zoom)",
+    )
+    args = ap.parse_args()
+    PLOT_PHASE = args.phase
+
+    # ── Parameters tuned to place the drop peak at 1550 nm ──────────────────
+    # First-order Bragg condition: λ_D ≈ Λ (n1_0 + n2_0).  We pick L so that
+    # κ·L ≈ 2.3 → drop peak near −0.2 dB (strong coupling, but still below
+    # full saturation so ``argmax`` is well defined).  A two-step secant on
+    # Λ locks the peak to 1550 nm before the final sweep.
+    WL0_REF    = 1.550e-6
+    N1_REF     = 2.580
+    N2_REF     = 2.490
+    KAPPA12    = 16300.0
+    L_DEVICE   = 140e-6
+    TARGET_NM  = 1550.0
+
+    def _drop_peak_nm(Lambda, wl_lo=1530, wl_hi=1570, n=601):
+        """Drop-peak wavelength (nm), argmax on a fine grid."""
+        wl_scan = np.linspace(wl_lo, wl_hi, n) * 1e-9
+        Td = np.empty_like(wl_scan, dtype=float)
+        for i, w in enumerate(wl_scan):
+            C = make_transfer_matrix(
+                wl=w, n1_0=N1_REF, n2_0=N2_REF, wl0=WL0_REF,
+                kappa12=KAPPA12, Lambda=Lambda, L=L_DEVICE,
+            )
+            _, Td[i] = solve_ports(C)
+        return float(wl_scan[int(np.argmax(Td))]) * 1e9
+
+    # Two-point secant on Λ to land the drop peak at exactly TARGET_NM
+    Lambda_a = WL0_REF / (N1_REF + N2_REF)            # ≈ 305.72 nm (Bragg)
+    Lambda_b = Lambda_a * 1.003
+    peak_a   = _drop_peak_nm(Lambda_a)
+    peak_b   = _drop_peak_nm(Lambda_b)
+    slope    = (Lambda_b - Lambda_a) / (peak_b - peak_a)     # m per nm
+    LAMBDA_GRAT = Lambda_b + slope * (TARGET_NM - peak_b)
+    print(f"  Λ calibration: Λ_a={Lambda_a*1e9:.2f} nm → peak {peak_a:.2f} nm | "
+          f"Λ_b={Lambda_b*1e9:.2f} nm → peak {peak_b:.2f} nm | "
+          f"Λ → {LAMBDA_GRAT*1e9:.3f} nm")
+
+    # Wavelength sweep (nm) around the design wavelength
+    wl_nm = np.linspace(1540, 1560, 3000)
     wl_m  = wl_nm * 1e-9
 
-    print("Running contra-DC simulation  (Shi et al. 2013, fit parameters)...")
-    S = contra_dc(wl=wl_m)
+    print("Running contra-DC simulation  (drop port centred at 1550 nm)...")
+    print(f"  Grating pitch Λ = {LAMBDA_GRAT*1e9:.3f} nm  (target λ_D = {TARGET_NM:.0f} nm)")
 
-    T_thru = np.array(jnp.abs(S[("in", "through")])**2)
-    T_drop = np.array(jnp.abs(S[("in", "drop")])**2)
-
-    # Clip to [0,1] before log
-    T_thru = np.clip(T_thru, 1e-8, 1.0)
-    T_drop = np.clip(T_drop, 1e-8, 1.0)
+    if PLOT_PHASE:
+        S_thru = np.zeros(len(wl_m), dtype=complex)
+        S_drop = np.zeros(len(wl_m), dtype=complex)
+        for i, wl_i in enumerate(wl_m):
+            C_i = make_transfer_matrix(
+                wl=wl_i, n1_0=N1_REF, n2_0=N2_REF, wl0=WL0_REF,
+                kappa12=KAPPA12, Lambda=LAMBDA_GRAT, L=L_DEVICE,
+            )
+            S_thru[i], S_drop[i] = solve_ports_complex(C_i)
+        T_thru    = np.clip(np.abs(S_thru) ** 2, 1e-8, 1.0)
+        T_drop    = np.clip(np.abs(S_drop) ** 2, 1e-8, 1.0)
+    else:
+        T_thru = np.empty(len(wl_m), dtype=float)
+        T_drop = np.empty(len(wl_m), dtype=float)
+        for i, wl_i in enumerate(wl_m):
+            C_i = make_transfer_matrix(
+                wl=wl_i, n1_0=N1_REF, n2_0=N2_REF, wl0=WL0_REF,
+                kappa12=KAPPA12, Lambda=LAMBDA_GRAT, L=L_DEVICE,
+            )
+            T_thru[i], T_drop[i] = solve_ports(C_i)
     T_thru_dB = 10 * np.log10(T_thru)
     T_drop_dB = 10 * np.log10(T_drop)
 
-    # ── Key metrics ──────────────────────────────────────────────────────
-    drop_peak_idx  = np.argmax(T_drop)
-    thru_notch_idx = np.argmin(T_thru)
-    ER_notch       = T_thru_dB[thru_notch_idx]
+    # ── Metrics ─────────────────────────────────────────────────────────────
+    drop_peak_idx  = int(np.argmax(T_drop))
+    thru_notch_idx = int(np.argmin(T_thru))
+    lD_peak_nm     = wl_nm[drop_peak_idx]
     drop_peak_dB   = T_drop_dB[drop_peak_idx]
+    ER_notch       = T_thru_dB[thru_notch_idx]
 
-    # 3-dB bandwidth of drop port
-    above_3dB = wl_nm[T_drop_dB > (drop_peak_dB - 3.0)]
-    bw_3dB = np.ptp(above_3dB) if len(above_3dB) > 1 else 0.0
+    above_3dB_wl = wl_nm[T_drop_dB > (drop_peak_dB - 3.0)]
+    bw_3dB       = float(np.ptp(above_3dB_wl)) if above_3dB_wl.size > 1 else 0.0
 
-    Lambda_val = 300e-9
-    n1_ref = 2.580; n2_ref = 2.490
-    lD  = Lambda_val * (n1_ref + n2_ref) * 1e9
-    lr1 = 2 * Lambda_val * n1_ref * 1e9
-    lr2 = 2 * Lambda_val * n2_ref * 1e9
+    if PLOT_PHASE:
+        # Drop-port phase & group delay (Shi 2013 Fig. 6(b))
+        ZOOM_HALFWIDTH_NM = 5.0
+        zmask  = (wl_nm >= 1550.0 - ZOOM_HALFWIDTH_NM) & (wl_nm <= 1550.0 + ZOOM_HALFWIDTH_NM)
+        zidx   = np.where(zmask)[0]
+        iz_lo, iz_hi = int(zidx[0]), int(zidx[-1])
+        z_slice = slice(iz_lo, iz_hi + 1)
+        wl_zoom_nm = wl_nm[z_slice]
+        wl_zoom_m  = wl_m[z_slice]
 
-    print(f"\nResults vs. paper (Fig. 8 / Table 1 fit):")
-    print(f"  lambda_D  (drop peak)  : {wl_nm[drop_peak_idx]:.2f} nm   "
-          f"[Eq.17: {lD:.1f} nm, paper: ~1519 nm]")
-    print(f"  lambda_r1 (WG-a Bragg) : {lr1:.1f} nm   [paper: 1548 nm]")
-    print(f"  lambda_r2 (WG-b Bragg) : {lr2:.1f} nm   [paper: 1494 nm]")
-    print(f"  Through extinction     : {ER_notch:.1f} dB  [paper: >20 dB]")
-    print(f"  Drop peak              : {drop_peak_dB:.1f} dB  [should be <= 0 dB]")
-    print(f"  Drop 3-dB bandwidth    : {bw_3dB:.2f} nm  [paper: ~3.4 nm]")
+        phase_wrap_pi  = np.angle(S_drop[z_slice]) / np.pi
+        phi_unwrap_rad = np.unwrap(np.angle(S_drop[z_slice]))
 
-    print(f"\n  Power conservation check (off-resonance at 1540 nm):")
-    C_test = make_transfer_matrix(1540e-9)
+        c0         = 2.998e8
+        dphi_dl    = np.gradient(phi_unwrap_rad, wl_zoom_m)
+        tau_g_zoom = wl_zoom_m ** 2 / (2.0 * np.pi * c0) * dphi_dl
+        tau_g_ps   = tau_g_zoom * 1e12
+
+        drop_dB_zoom = 10.0 * np.log10(
+            np.clip(np.abs(S_drop[z_slice]) ** 2, 1e-12, 1.0)
+        )
+        NULL_FLOOR_DB = -25.0
+        tau_g_ps_plot = np.where(drop_dB_zoom > NULL_FLOOR_DB, tau_g_ps, np.nan)
+
+    print(f"\nResults:")
+    print(f"  λ_D  (drop peak)    : {lD_peak_nm:.2f} nm   (target: 1550 nm)")
+    print(f"  Drop peak           : {drop_peak_dB:.2f} dB")
+    print(f"  Through extinction  : {ER_notch:.2f} dB")
+    print(f"  Drop 3-dB bandwidth : {bw_3dB:.2f} nm")
+
+    print(f"\n  Power conservation check (off-resonance at 1575 nm):")
+    C_test = make_transfer_matrix(
+        1575e-9, n1_0=N1_REF, n2_0=N2_REF, wl0=WL0_REF,
+        kappa12=KAPPA12, Lambda=LAMBDA_GRAT, L=L_DEVICE,
+    )
     Tt, Td = solve_ports(C_test)
     print(f"    T_thru + T_drop = {Tt:.4f} + {Td:.4f} = {Tt+Td:.4f} "
           f"  (loss accounts for {1-Tt-Td:.4f})")
 
-    # ── Plots ─────────────────────────────────────────────────────────────
-    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-    fig.suptitle(
-        "Contra-DC Transfer Matrix Model  |  Shi et al. Opt. Express 2013 (Eqs. 6–10)\n"
-        "Fit parameters from Table 1  —  Power-conserving normalisation",
-        fontsize=12, fontweight="bold",
-    )
+    if PLOT_PHASE:
+        fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+        ax = axes[0]
+    else:
+        fig, ax = plt.subplots(1, 1, figsize=(8, 5))
 
-    # Left: full wavelength range (Fig. 8)
-    ax = axes[0]
-    ax.plot(wl_nm, T_thru_dB, "b-",  lw=1.5, label="Through port")
-    ax.plot(wl_nm, T_drop_dB, "r--", lw=1.5, label="Drop port")
-    ax.axhline(0, color="k", lw=0.6, ls="--", alpha=0.4)
-    ax.axvline(lD,  color="gray",   lw=0.8, ls=":", label=f"$\\lambda_D$={lD:.0f} nm")
-    ax.axvline(lr1, color="purple", lw=0.8, ls=":", label=f"$\\lambda_{{r1}}$={lr1:.0f} nm")
-    ax.axvline(lr2, color="orange", lw=0.8, ls=":", label=f"$\\lambda_{{r2}}$={lr2:.0f} nm")
+    ax.plot(wl_nm, T_thru_dB, "b-",  lw=1.6, label="Through port")
+    ax.plot(wl_nm, T_drop_dB, "r--", lw=1.6, label="Drop port")
+    ax.axhline(0,  color="k", lw=0.5, ls="--", alpha=0.35)
+    ax.axhline(-3, color="gray", lw=0.8, ls=":", alpha=0.6, label="−3 dB")
+    ax.axvline(1550, color="gray", lw=0.8, ls=":",
+               label=r"$\lambda_D$ = 1550 nm")
     ax.set_xlabel("Wavelength (nm)", fontsize=11)
-    ax.set_ylabel("Normalised Response (dB)", fontsize=11)
-    ax.set_title("Uniform Grating Contra-DC  (full range)", fontsize=11)
+    ax.set_ylabel("Normalised response (dB)", fontsize=11)
+    ax.set_title("Contra-DC drop / through spectrum", fontsize=11)
+    ax.set_xlim(wl_nm[0], wl_nm[-1])
     ax.set_ylim(-30, 1)
-    ax.set_xlim(1490, 1550)
-    ax.legend(fontsize=8, loc="lower right")
     ax.grid(True, alpha=0.3)
-    # ax.annotate(f"Through notch\n{ER_notch:.1f} dB",
-    #             xy=(wl_nm[thru_notch_idx], T_thru_dB[thru_notch_idx]),
-    #             xytext=(wl_nm[thru_notch_idx]+3, T_thru_dB[thru_notch_idx]+5),
-    #             fontsize=8, color="blue",
-    #             arrowprops=dict(arrowstyle="->", color="blue", lw=0.8))
-    # ax.annotate(f"Drop peak\n{drop_peak_dB:.1f} dB",
-    #             xy=(wl_nm[drop_peak_idx], T_drop_dB[drop_peak_idx]),
-    #             xytext=(wl_nm[drop_peak_idx]+3, T_drop_dB[drop_peak_idx]-6),
-    #             fontsize=8, color="red",
-    #             arrowprops=dict(arrowstyle="->", color="red", lw=0.8))
+    ax.legend(fontsize=9, loc="lower right")
 
-    # Right: zoomed around drop passband
-    wl_zoom   = np.linspace(1510, 1535, 1000)
-    S_zoom    = contra_dc(wl=wl_zoom * 1e-9)
-    Tt_z = np.clip(np.array(jnp.abs(S_zoom[("in","through")])**2), 1e-8, 1.0)
-    Td_z = np.clip(np.array(jnp.abs(S_zoom[("in","drop")])**2),    1e-8, 1.0)
+    if PLOT_PHASE:
+        ax2 = axes[1]
+        ax2.plot(
+            wl_zoom_nm, phase_wrap_pi, color="#1f4e79", lw=1.4,
+            label=r"$\varphi$",
+        )
+        ax2.axhline(0, color="gray", lw=0.4, ls=":", alpha=0.4)
+        ax2.set_xlabel("Wavelength (nm)", fontsize=11)
+        ax2.set_ylabel(r"Phase ($\pi$)", fontsize=11, color="#1f4e79")
+        ax2.tick_params(axis="y", labelcolor="#1f4e79")
+        ax2.set_xlim(wl_zoom_nm[0], wl_zoom_nm[-1])
+        ax2.set_ylim(-1.05, 1.05)
+        ax2.grid(True, alpha=0.3)
 
-    ax2 = axes[1]
-    ax2.plot(wl_zoom, 10*np.log10(Tt_z), "b-",  lw=2, label="Through port")
-    ax2.plot(wl_zoom, 10*np.log10(Td_z), "r--", lw=2, label="Drop port")
-    ax2.axhline(0,  color="k",    lw=0.6, ls="--", alpha=0.4)
-    ax2.axhline(-3, color="gray", lw=0.8, ls=":",  alpha=0.6, label="−3 dB")
-    ax2.axvline(lD, color="gray", lw=0.8, ls=":",  label=f"$\\lambda_D$={lD:.0f} nm")
-    ax2.set_xlabel("Wavelength (nm)", fontsize=11)
-    ax2.set_ylabel("Normalised Response (dB)", fontsize=11)
-    ax2.set_title("Zoomed: Drop-Port Passband", fontsize=11)
-    ax2.set_ylim(-30, 1)
-    ax2.legend(fontsize=9)
-    ax2.grid(True, alpha=0.3)
+        ax2b = ax2.twinx()
+        ax2b.plot(
+            wl_zoom_nm, tau_g_ps_plot, color="#2e7d32", lw=1.6, ls="--",
+            label=r"$\tau$",
+        )
+        ax2b.set_ylabel("Group delay (ps)", fontsize=11, color="#2e7d32")
+        ax2b.tick_params(axis="y", labelcolor="#2e7d32")
+        finite = tau_g_ps_plot[np.isfinite(tau_g_ps_plot)]
+        if finite.size:
+            tg_lo = float(np.min(finite))
+            tg_hi = float(np.max(finite))
+            pad   = max(0.3, 0.15 * (tg_hi - tg_lo + 1e-6))
+            ax2b.set_ylim(tg_lo - pad, tg_hi + pad)
+
+        lines1, lab1 = ax2.get_legend_handles_labels()
+        lines2, lab2 = ax2b.get_legend_handles_labels()
+        ax2.legend(lines1 + lines2, lab1 + lab2, loc="upper left", fontsize=10)
+        ax2.set_title(
+            "Drop-port phase & group delay  (Shi et al. 2013, Fig. 6(b))",
+            fontsize=11,
+        )
 
     plt.tight_layout()
-    out_path = "contra_dc_shi2013.png"
+    # Next to this file — works from repo root *or* from ``siph_modles/``
+    out_path = Path(__file__).resolve().parent / "contra_dc_shi2013.png"
     plt.savefig(out_path, dpi=150, bbox_inches="tight")
     plt.close()
     print(f"\nPlot saved -> {out_path}")
