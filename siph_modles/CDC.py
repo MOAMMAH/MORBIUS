@@ -298,6 +298,11 @@ if __name__ == "__main__":
     )
     args = ap.parse_args()
     PLOT_PHASE = args.phase
+    FONT_DELTA = 5
+    AXIS_FONTSIZE = 11 + FONT_DELTA
+    LEGEND_FONTSIZE = 9 + FONT_DELTA
+    PHASE_LEGEND_FONTSIZE = 10 + FONT_DELTA
+    TICK_FONTSIZE = 10 + FONT_DELTA
 
     # ── Parameters tuned to place the drop peak at 1550 nm ──────────────────
     # First-order Bragg condition: λ_D ≈ Λ (n1_0 + n2_0).  We pick L so that
@@ -425,13 +430,15 @@ if __name__ == "__main__":
     ax.axhline(-3, color="gray", lw=0.8, ls=":", alpha=0.6, label="−3 dB")
     ax.axvline(1550, color="gray", lw=0.8, ls=":",
                label=r"$\lambda_D$ = 1550 nm")
-    ax.set_xlabel("Wavelength (nm)", fontsize=11)
-    ax.set_ylabel("Normalised response (dB)", fontsize=11)
-    ax.set_title("Contra-DC drop / through spectrum", fontsize=11)
+    ax.set_xlabel("Wavelength (nm)", fontsize=AXIS_FONTSIZE)
+    ax.set_ylabel("Normalised response (dB)", fontsize=AXIS_FONTSIZE)
+    ax.set_title("Contra-DC drop / through spectrum", fontsize=AXIS_FONTSIZE)
     ax.set_xlim(wl_nm[0], wl_nm[-1])
+    ax.set_xticks(np.linspace(wl_nm[0], wl_nm[-1], 5))
     ax.set_ylim(-30, 1)
     ax.grid(True, alpha=0.3)
-    ax.legend(fontsize=9, loc="lower right")
+    ax.tick_params(axis="both", labelsize=TICK_FONTSIZE)
+    ax.legend(fontsize=LEGEND_FONTSIZE, loc="lower right")
 
     if PLOT_PHASE:
         ax2 = axes[1]
@@ -440,10 +447,12 @@ if __name__ == "__main__":
             label=r"$\varphi$",
         )
         ax2.axhline(0, color="gray", lw=0.4, ls=":", alpha=0.4)
-        ax2.set_xlabel("Wavelength (nm)", fontsize=11)
-        ax2.set_ylabel(r"Phase ($\pi$)", fontsize=11, color="#1f4e79")
+        ax2.set_xlabel("Wavelength (nm)", fontsize=AXIS_FONTSIZE)
+        ax2.set_ylabel(r"Phase ($\pi$)", fontsize=AXIS_FONTSIZE, color="#1f4e79")
         ax2.tick_params(axis="y", labelcolor="#1f4e79")
+        ax2.tick_params(axis="both", labelsize=TICK_FONTSIZE)
         ax2.set_xlim(wl_zoom_nm[0], wl_zoom_nm[-1])
+        ax2.set_xticks(np.linspace(wl_zoom_nm[0], wl_zoom_nm[-1], 5))
         ax2.set_ylim(-1.05, 1.05)
         ax2.grid(True, alpha=0.3)
 
@@ -452,8 +461,9 @@ if __name__ == "__main__":
             wl_zoom_nm, tau_g_ps_plot, color="#2e7d32", lw=1.6, ls="--",
             label=r"$\tau$",
         )
-        ax2b.set_ylabel("Group delay (ps)", fontsize=11, color="#2e7d32")
+        ax2b.set_ylabel("Group delay (ps)", fontsize=AXIS_FONTSIZE, color="#2e7d32")
         ax2b.tick_params(axis="y", labelcolor="#2e7d32")
+        ax2b.tick_params(axis="both", labelsize=TICK_FONTSIZE)
         finite = tau_g_ps_plot[np.isfinite(tau_g_ps_plot)]
         if finite.size:
             tg_lo = float(np.min(finite))
@@ -463,10 +473,10 @@ if __name__ == "__main__":
 
         lines1, lab1 = ax2.get_legend_handles_labels()
         lines2, lab2 = ax2b.get_legend_handles_labels()
-        ax2.legend(lines1 + lines2, lab1 + lab2, loc="upper left", fontsize=10)
+        ax2.legend(lines1 + lines2, lab1 + lab2, loc="upper left", fontsize=PHASE_LEGEND_FONTSIZE)
         ax2.set_title(
             "Drop-port phase & group delay  (Shi et al. 2013, Fig. 6(b))",
-            fontsize=11,
+            fontsize=AXIS_FONTSIZE,
         )
 
     plt.tight_layout()

@@ -1,0 +1,24 @@
+2026-04-19 14:48:17 | INFO     | root | Two-chiplet optical-link PUF-scaling simulation started.
+2026-04-19 14:48:17 | INFO     | root | Log file: /home/amin/git/MORBIUS/outputs/morbius_2026-04-19_14-48-17.log
+2026-04-19 14:48:17 | INFO     | root | Config: N_TRANSFERS_PER_CHIPLET=32  packet=4096 B  mean_arrival=5.00e-09 s  seed=4242
+2026-04-19 14:48:17 | INFO     | root | Optical link: B/W=4.00e+11 bps, prop delay=1.00e-09 s
+2026-04-19 14:48:17 | INFO     | root | PUFs= 1 | avg handshake= 4786.53 ns | avg queue    = 4594.69 ns | total energy =6178.304 nJ | sim duration= 6490.61 ns
+2026-04-19 14:48:17 | INFO     | root | PUFs= 2 | avg handshake= 2375.84 ns | avg queue    = 2184.00 ns | total energy =6178.304 nJ | sim duration= 3292.13 ns
+2026-04-19 14:48:17 | INFO     | root | PUFs= 4 | avg handshake= 1162.35 ns | avg queue    =  970.51 ns | total energy =6178.304 nJ | sim duration= 1712.25 ns
+2026-04-19 14:48:17 | INFO     | root | PUFs= 8 | avg handshake=  578.70 ns | avg queue    =  386.86 ns | total energy =6178.304 nJ | sim duration=  911.36 ns
+2026-04-19 14:48:17 | INFO     | root | 
+=== Two-Chiplet Optical Link — Shared PUF Scaling ===
+  Messages per chiplet : 32
+  Payload per message  : 4096 B
+  Mean inter-arrival   : 5.000 ns (Poisson)
+  Optical bandwidth    : 4.000e+11 bps
+  Optical prop. delay  : 1.000 ns
+
+  PUFs  avg_handshake_ns  avg_queue_ns  total_energy_nJ  handshake_speedup  queue_speedup
+     1          4786.53      4594.69        6178.304               1.00x          1.00x
+     2          2375.84      2184.00        6178.304               2.01x          2.10x
+     4          1162.35       970.51        6178.304               4.12x          4.73x
+     8           578.70       386.86        6178.304               8.27x         11.88x
+2026-04-19 14:48:17 | INFO     | root | Summary saved to /home/amin/git/MORBIUS/outputs/two_chiplet_optical_link_summary.txt
+2026-04-19 14:48:18 | INFO     | root | Latency plot saved to /home/amin/git/MORBIUS/outputs/two_chiplet_optical_link_latency.png
+2026-04-19 14:48:18 | INFO     | root | Speedup plot saved to /home/amin/git/MORBIUS/outputs/two_chiplet_optical_link_speedup.png

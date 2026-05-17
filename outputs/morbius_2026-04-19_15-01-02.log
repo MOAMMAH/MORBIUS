@@ -1,0 +1,28 @@
+2026-04-19 15:01:02 | INFO     | root | Two-chiplet optical-link PUF-scaling simulation started.
+2026-04-19 15:01:02 | INFO     | root | Log file: /home/amin/git/MORBIUS/outputs/morbius_2026-04-19_15-01-02.log
+2026-04-19 15:01:02 | INFO     | root | Config: N_TRANSFERS_PER_CHIPLET=32  packet=4096 B  mean_arrival=5.00e-09 s  seed=4242
+2026-04-19 15:01:02 | INFO     | root | Optical link: B/W=4.00e+11 bps, prop delay=1.00e-09 s
+2026-04-19 15:01:02 | INFO     | root | Reference clock: 1.00 GHz  (1 cycle = 1.000 ns)
+2026-04-19 15:01:02 | INFO     | root | PUFs= 1 | avg handshake=  4786.5 cyc | avg queue    =  4594.7 cyc | total energy =6178.304 nJ | sim duration=  6490.6 cyc
+2026-04-19 15:01:02 | INFO     | root | PUFs= 2 | avg handshake=  2375.8 cyc | avg queue    =  2184.0 cyc | total energy =6178.304 nJ | sim duration=  3292.1 cyc
+2026-04-19 15:01:02 | INFO     | root | PUFs= 4 | avg handshake=  1162.3 cyc | avg queue    =   970.5 cyc | total energy =6178.304 nJ | sim duration=  1712.2 cyc
+2026-04-19 15:01:02 | INFO     | root | PUFs= 6 | avg handshake=   771.1 cyc | avg queue    =   579.2 cyc | total energy =6178.304 nJ | sim duration=  1192.9 cyc
+2026-04-19 15:01:02 | INFO     | root | PUFs= 8 | avg handshake=   591.8 cyc | avg queue    =   400.0 cyc | total energy =6178.304 nJ | sim duration=   912.2 cyc
+2026-04-19 15:01:02 | INFO     | root | 
+=== Two-Chiplet Optical Link — Shared PUF Scaling ===
+  Reference clock      : 1.00 GHz  (1 cycle = 1.000 ns)
+  Messages per chiplet : 32
+  Payload per message  : 4096 B
+  Mean inter-arrival   : 5.00 cycles (Poisson)
+  Optical bandwidth    : 4.000e+11 bps
+  Optical prop. delay  : 1.00 cycles
+
+  PUFs  avg_handshake_cyc  avg_queue_cyc  total_energy_nJ  handshake_speedup  queue_speedup
+     1            4786.5        4594.7        6178.304               1.00x          1.00x
+     2            2375.8        2184.0        6178.304               2.01x          2.10x
+     4            1162.3         970.5        6178.304               4.12x          4.73x
+     6             771.1         579.2        6178.304               6.21x          7.93x
+     8             591.8         400.0        6178.304               8.09x         11.49x
+2026-04-19 15:01:02 | INFO     | root | Summary saved to /home/amin/git/MORBIUS/outputs/two_chiplet_optical_link_summary.txt
+2026-04-19 15:01:02 | INFO     | root | Latency plot saved to /home/amin/git/MORBIUS/outputs/two_chiplet_optical_link_latency.png
+2026-04-19 15:01:02 | INFO     | root | Speedup plot saved to /home/amin/git/MORBIUS/outputs/two_chiplet_optical_link_speedup.png
